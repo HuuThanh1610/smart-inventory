@@ -1,0 +1,68 @@
+WEEK 1 – Hiểu & Build Monolith (Cơ bản)
+| Day | Task                                        | Mục tiêu         |
+| --- | ------------------------------------------- | ---------------- |
+| 1   | Hiểu bài toán, vẽ flow order                | Nắm business     | 
+| 2   | Design database (Product, Order, Inventory) | Có schema        |
+| 3   | Setup Spring Boot + PostgreSQL              | Project chạy     |
+| 4   | CRUD Product API                            | Quản lý sản phẩm |
+| 5   | Inventory API (add/get stock)               | Quản lý tồn kho  |
+| 6   | Order API (basic)                           | Tạo đơn          |
+| 7   | Check stock khi order                       | Tránh sai logic  |
+
+WEEK 2 – Business Logic (Quan trọng nhất)
+| Day | Task                       | Mục tiêu               |
+| --- | -------------------------- | ---------------------- |
+| 8   | Order nhiều sản phẩm       | Thực tế hơn            |
+| 9   | Reserve stock (basic)      | Tránh oversell         |
+| 10  | Cancel order → trả stock   | Hoàn chỉnh flow        |
+| 11  | Order status               | Theo dõi trạng thái    |
+| 12  | Test concurrent (simulate) | Test thực tế           |
+| 13  | Fix bug + clean code       | Ổn định                |
+| 14  | Tổng hợp & test            | 🎯 Monolith hoàn chỉnh |
+
+WEEK 3 – Microservices
+| Day | Task                       | Mục tiêu              |
+| --- | -------------------------- | --------------------- |
+| 15  | Tạo product-service        | Tách service          |
+| 16  | Tạo inventory-service      | Tách service          |
+| 17  | Tạo order-service          | Tách service          |
+| 18  | DB riêng từng service      | Chuẩn microservices   |
+| 19  | Order gọi Inventory (REST) | Kết nối services      |
+| 20  | Fix lỗi giao tiếp          | Ổn định               |
+| 21  | Test toàn bộ               | 🎯 3 services chạy OK |
+
+WEEK 4 – Architecture chuẩn
+| Day | Task              | Mục tiêu               |
+| --- | ----------------- | ---------------------- |
+| 22  | Setup Eureka      | Service discovery      |
+| 23  | Register services | Auto discovery         |
+| 24  | Setup API Gateway | Entry point            |
+| 25  | Route API         | Hoạt động qua gateway  |
+| 26  | JWT Auth basic    | Bảo mật                |
+| 27  | Test hệ thống     | Ổn định                |
+| 28  | Tổng hợp          | 🎯 Microservices chuẩn |
+
+WEEK 5 – Kafka (Event-driven)
+| Day | Task                   | Mục tiêu           |
+| --- | ---------------------- | ------------------ |
+| 29  | Setup Kafka (Docker)   | Messaging          |
+| 30  | Producer (Order)       | Gửi event          |
+| 31  | Consumer (Inventory)   | Nhận event         |
+| 32  | Flow Order → Inventory | Async              |
+| 33  | Inventory emit event   | Event chain        |
+| 34  | Order update status    | Hoàn chỉnh flow    |
+| 35  | Test toàn bộ           | 🎯 Event-driven OK |
+
+WEEK 6 – Frontend + Redis
+| Day | Task                    | Mục tiêu       |
+| --- | ----------------------- | -------------- |
+| 36  | Setup React + structure | FE nền tảng    |
+| 37  | Product list UI         | Hiển thị data  |
+| 38  | Cart (state management) | Quản lý state  |
+| 39  | Checkout flow           | Tạo order      |
+| 40  | Order history           | Theo dõi       |
+| 41  | Redis lock inventory    | Tránh oversell |
+| 42  | Test + README           | 🎯 Hoàn thành  |
+
+
+
