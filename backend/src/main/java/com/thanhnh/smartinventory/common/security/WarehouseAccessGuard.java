@@ -20,6 +20,14 @@ public class WarehouseAccessGuard {
         return warehouseId;
     }
 
+    public UUID requireCurrentWarehouse() {
+        UUID headerId = readHeaderWarehouseId();
+        if (headerId == null) {
+            throw new AccessDeniedException("X-Warehouse-Id is required");
+        }
+        return requireWarehouse(headerId);
+    }
+
     public UUID requireHeaderOrPath(UUID pathWarehouseId) {
         UUID headerId = readHeaderWarehouseId();
         if (headerId != null && pathWarehouseId != null && !headerId.equals(pathWarehouseId)) {
