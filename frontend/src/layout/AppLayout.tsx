@@ -2,6 +2,7 @@ import {
   AppstoreOutlined,
   DashboardOutlined,
   InboxOutlined,
+  ImportOutlined,
   LogoutOutlined,
   ShopOutlined,
 } from "@ant-design/icons";
@@ -17,6 +18,16 @@ const items = [
   { key: "/warehouses", icon: <ShopOutlined />, label: "Warehouses" },
   { key: "/zones-locations", icon: <InboxOutlined />, label: "Zones & Locations" },
   { key: "/products", icon: <AppstoreOutlined />, label: "Products" },
+  {
+    key: "inbound",
+    icon: <ImportOutlined />,
+    label: "Inbound",
+    children: [
+      { key: "/inbound/purchase-orders", label: "Purchase Orders" },
+      { key: "/inbound/receiving", label: "Receiving / GRN" },
+      { key: "/inbound/putaway", label: "Put-away" },
+    ],
+  },
 ];
 
 export function AppLayout() {
@@ -32,15 +43,20 @@ export function AppLayout() {
         style={{ background: "var(--sidebar)", position: "sticky", top: 0, height: "100vh" }}
       >
         <div className="px-5 py-5 text-[var(--sidebar-ink)]">
-          <p className="m-0 font-mono text-xs tracking-wide text-white/60">WMS PHASE 1</p>
+          <p className="m-0 font-mono text-xs tracking-wide text-white/60">WMS PHASE 2</p>
           <p className="m-0 mt-1 text-lg font-semibold">Smart Inventory</p>
         </div>
         <Menu
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
+          defaultOpenKeys={["inbound"]}
           items={items}
-          onClick={({ key }) => navigate(key)}
+          onClick={({ key }) => {
+            if (key.startsWith("/")) {
+              navigate(key);
+            }
+          }}
           style={{ background: "transparent", borderInlineEnd: "none" }}
         />
       </Sider>

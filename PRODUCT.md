@@ -10,7 +10,7 @@ Warehouse operators working at a desk or on the floor: SUPER_ADMIN (company-wide
 
 ## Product Purpose
 
-Smart Inventory is a multi-warehouse WMS. Phase 1 establishes the operating shell: sign-in, warehouse-scoped access, and master data for warehouses, zones, bin locations, and products. Success is a supervisor logging in, selecting WH-HCM, and completing CRUD without leaking WH-HN data.
+Smart Inventory is a multi-warehouse WMS. Phase 1 is the operating shell. Phase 2 adds inbound: draft/confirm purchase orders, receive into a RECEIVING dock (GRN + batch), then put away into STORAGE with suggested bins. Success is a manager receiving a PO at WH-HCM without leaking WH-HN stock.
 
 ## Brand Personality
 
