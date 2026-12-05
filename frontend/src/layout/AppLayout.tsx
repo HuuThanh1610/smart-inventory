@@ -1,0 +1,83 @@
+import {
+  AppstoreOutlined,
+  DashboardOutlined,
+  InboxOutlined,
+  LogoutOutlined,
+  ShopOutlined,
+} from "@ant-design/icons";
+import { Button, Layout, Menu, Typography } from "antd";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuthStore } from "../store/auth-store";
+import { WarehouseSwitcher } from "./WarehouseSwitcher";
+
+const { Header, Sider, Content } = Layout;
+
+const items = [
+  { key: "/", icon: <DashboardOutlined />, label: "Dashboard" },
+  { key: "/warehouses", icon: <ShopOutlined />, label: "Warehouses" },
+  { key: "/zones-locations", icon: <InboxOutlined />, label: "Zones & Locations" },
+  { key: "/products", icon: <AppstoreOutlined />, label: "Products" },
+];
+
+export function AppLayout() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const user = useAuthStore((state) => state.user);
+  const clear = useAuthStore((state) => state.clear);
+
+  return (
+    <Layout className="min-h-screen">
+      <Sider
+        width={240}
+        style={{ background: "var(--sidebar)", position: "sticky", top: 0, height: "100vh" }}
+      >
+        <div className="px-5 py-5 text-[var(--sidebar-ink)]">
+          <p className="m-0 font-mono text-xs tracking-wide text-white/60">WMS PHASE 1</p>
+          <p className="m-0 mt-1 text-lg font-semibold">Smart Inventory</p>
+        </div>
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[location.pathname]}
+          items={items}
+          onClick={({ key }) => navigate(key)}
+          style={{ background: "transparent", borderInlineEnd: "none" }}
+        />
+      </Sider>
+      <Layout>
+        <Header
+          className="flex items-center justify-between gap-4 border-b px-6"
+          style={{
+            background: "var(--bg)",
+            borderColor: "var(--border)",
+            height: 64,
+            lineHeight: "64px",
+            paddingInline: 24,
+          }}
+        >
+          <WarehouseSwitcher />
+          <div className="flex items-center gap-4">
+            <div className="leading-tight text-right">
+              <Typography.Text strong>{user?.fullName}</Typography.Text>
+              <div className="font-mono text-xs text-[var(--muted)]">{user?.role}</div>
+            </div>
+            <Button
+              icon={<LogoutOutlined />}
+              onClick={() => {
+                clear();
+                navigate("/login");
+              }}
+            >
+              Đăng xuất
+            </Button>
+          </div>
+        </Header>
+        <Content className="p-6" style={{ background: "var(--surface)" }}>
+          <div className="mx-auto max-w-6xl">
+            <Outlet />
+          </div>
+        </Content>
+      </Layout>
+    </Layout>
+  );
+}

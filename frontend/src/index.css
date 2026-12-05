@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: oklch(1.000 0.000 0);
+  --surface: oklch(0.970 0.006 13.5);
+  --ink: oklch(0.220 0.020 13.5);
+  --muted: oklch(0.470 0.015 13.5);
+  --primary: oklch(0.500 0.185 13.5);
+  --primary-ink: oklch(1.000 0.000 0);
+  --accent: oklch(0.400 0.080 245);
+  --success: oklch(0.450 0.110 150);
+  --warning: oklch(0.720 0.140 75);
+  --danger: oklch(0.500 0.185 13.5);
+  --sidebar: oklch(0.180 0.018 13.5);
+  --sidebar-ink: oklch(0.960 0.010 13.5);
+  --border: oklch(0.900 0.010 13.5);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+code,
+.mono {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
