@@ -95,3 +95,86 @@ export interface Product {
   createdAt: string;
   updatedAt: string;
 }
+
+export type PurchaseOrderStatus =
+  | "DRAFT"
+  | "CONFIRMED"
+  | "PARTIALLY_RECEIVED"
+  | "RECEIVED"
+  | "CANCELLED";
+export type GoodsReceiptStatus = "COMPLETED";
+export type PutawayTaskStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+
+export interface PurchaseOrderItem {
+  id: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  trackingType: TrackingType;
+  orderedQty: number;
+  receivedQty: number;
+  remainingQty: number;
+}
+
+export interface PurchaseOrder {
+  id: string;
+  warehouseId: string;
+  poNumber: string;
+  supplierName: string;
+  expectedDate?: string;
+  status: PurchaseOrderStatus;
+  note?: string;
+  items: PurchaseOrderItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GoodsReceiptItem {
+  id: string;
+  purchaseOrderItemId: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  batchId?: string;
+  batchNumber?: string;
+  expiryDate?: string;
+  receivedQty: number;
+}
+
+export interface GoodsReceipt {
+  id: string;
+  warehouseId: string;
+  purchaseOrderId: string;
+  poNumber: string;
+  grnNumber: string;
+  receivingLocationId: string;
+  receivingLocationCode: string;
+  receivedBy?: string;
+  receivedAt: string;
+  status: GoodsReceiptStatus;
+  note?: string;
+  items: GoodsReceiptItem[];
+}
+
+export interface PutawayTask {
+  id: string;
+  warehouseId: string;
+  goodsReceiptId: string;
+  grnNumber: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  batchId?: string;
+  batchNumber?: string;
+  fromLocationId: string;
+  fromLocationCode: string;
+  suggestedLocationId?: string;
+  suggestedLocationCode?: string;
+  actualLocationId?: string;
+  actualLocationCode?: string;
+  quantity: number;
+  status: PutawayTaskStatus;
+  assignedTo?: string;
+  completedAt?: string;
+  createdAt: string;
+}

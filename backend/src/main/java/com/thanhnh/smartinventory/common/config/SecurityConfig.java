@@ -78,9 +78,10 @@ public class SecurityConfig {
         configuration.setAllowedHeaders(List.of(
                 "Authorization",
                 "Content-Type",
-                WarehouseContext.WAREHOUSE_HEADER
+                WarehouseContext.WAREHOUSE_HEADER,
+                "Idempotency-Key"
         ));
-        configuration.setExposedHeaders(List.of(WarehouseContext.WAREHOUSE_HEADER));
+        configuration.setExposedHeaders(List.of(WarehouseContext.WAREHOUSE_HEADER, "Idempotency-Key"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
