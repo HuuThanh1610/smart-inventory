@@ -178,3 +178,136 @@ export interface PutawayTask {
   completedAt?: string;
   createdAt: string;
 }
+
+export type MovementType =
+  | "INBOUND_RECEIVE"
+  | "PUTAWAY"
+  | "TRANSFER"
+  | "PICK"
+  | "SHIP"
+  | "RETURN"
+  | "ADJUSTMENT";
+
+export type ReferenceType =
+  | "GRN"
+  | "PUTAWAY_TASK"
+  | "TRANSFER"
+  | "PICK_TASK"
+  | "SHIPMENT"
+  | "RETURN"
+  | "ADJUSTMENT";
+
+export type TransferType = "BIN_TO_BIN" | "WAREHOUSE_TO_WAREHOUSE";
+export type TransferStatus = "DRAFT" | "IN_TRANSIT" | "COMPLETED" | "CANCELLED";
+
+export interface InventoryStock {
+  id: string;
+  warehouseId: string;
+  locationId: string;
+  locationCode: string;
+  zoneId: string;
+  zoneCode: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  batchId?: string;
+  batchNumber?: string;
+  expiryDate?: string;
+  quantityOnHand: number;
+  quantityAllocated: number;
+  quantityAvailable: number;
+  updatedAt: string;
+}
+
+export interface InventorySummary {
+  productId: string;
+  sku: string;
+  productName: string;
+  unitOfMeasure: string;
+  totalOnHand: number;
+  totalAllocated: number;
+  totalAvailable: number;
+  minStockLevel: number;
+  lowStock: boolean;
+}
+
+export interface StockMovement {
+  id: string;
+  warehouseId: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  batchId?: string;
+  batchNumber?: string;
+  fromLocationId?: string;
+  fromLocationCode?: string;
+  toLocationId?: string;
+  toLocationCode?: string;
+  quantity: number;
+  movementType: MovementType;
+  referenceType: ReferenceType;
+  referenceId: string;
+  note?: string;
+  createdBy?: string;
+  createdAt: string;
+}
+
+export interface LowStockItem {
+  productId: string;
+  sku: string;
+  productName: string;
+  unitOfMeasure: string;
+  totalAvailable: number;
+  minStockLevel: number;
+}
+
+export interface ExpiringBatch {
+  batchId: string;
+  batchNumber: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  expiryDate: string;
+  daysUntilExpiry: number;
+  quantityOnHand: number;
+}
+
+export interface InventoryAlerts {
+  lowStockItems: LowStockItem[];
+  expiringBatches: ExpiringBatch[];
+}
+
+export interface StockTransferItem {
+  id: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  batchId?: string;
+  batchNumber?: string;
+  fromLocationId: string;
+  fromLocationCode: string;
+  toLocationId?: string;
+  toLocationCode?: string;
+  quantity: number;
+}
+
+export interface StockTransfer {
+  id: string;
+  transferNumber: string;
+  transferType: TransferType;
+  fromWarehouseId: string;
+  fromWarehouseCode: string;
+  fromWarehouseName: string;
+  toWarehouseId: string;
+  toWarehouseCode: string;
+  toWarehouseName: string;
+  status: TransferStatus;
+  note?: string;
+  shippedBy?: string;
+  shippedAt?: string;
+  receivedBy?: string;
+  receivedAt?: string;
+  items: StockTransferItem[];
+  createdAt: string;
+  updatedAt: string;
+}

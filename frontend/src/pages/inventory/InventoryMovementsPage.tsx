@@ -1,0 +1,131 @@
+import { DatePicker, Select, Space, Table, Tag, Typography, message } from "antd";
+import type { TimeRangePickerProps } from "antd";
+import { useEffect, useState } from "react";
+import { listStockMovements } from "../../api/inventory";
+import { extractError } from "../../api/http";
+import { useAuthStore } from "../../store/auth-store";
+import type { MovementType, StockMovement } from "../../types/api";
+
+const movementColor: Record<MovementType, string> = {
+  INBOUND_RECEIVE: "green",
+  PUTAWAY: "blue",
+  TRANSFER: "purple",
+  PICK: "gold",
+  SHIP: "orange",
+  RETURN: "cyan",
+  ADJUSTMENT: "red",
+};
+
+export function InventoryMovementsPage() {
+  const warehouseId = useAuthStore((state) => state.selectedWarehouseId);
+  const [rows, setRows] = useState<StockMovement[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [movementType, setMovementType] = useState<MovementType | undefined>();
+  const [range, setRange] = useState<TimeRangePickerProps["value"]>();
+  const [loading, setLoading] = useState(false);
+
+  async function load(nextPage = page, nextType = movementType, nextRange = range) {
+    if (!warehouseId) return;
+    setLoading(true);
+    try {
+      const data = await listStockMovements({
+        movementType: nextType,
+        fromDate: nextRange?.[0]?.startOf("day").toISOString(),
+        toDate: nextRange?.[1]?.endOf("day").toISOString(),
+        page: nextPage - 1,
+        size: 15,
+      });
+      setRows(data.items);
+      setTotal(data.totalElements);
+    } catch (error) {
+      message.error(extractError(error, "Không tải được sổ cái"));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    setPage(1);
+    void load(1, movementType, range);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [warehouseId]);
+
+  if (!warehouseId) {
+    return <Typography.Paragraph>Chọn kho trước khi xem sổ cái biến động.</Typography.Paragraph>;
+  }
+
+  return (
+    <section>
+      <div className="mb-4">
+        <Typography.Title level={3} className="!mb-1">
+          Sổ cái biến động
+        </Typography.Title>
+        <Typography.Paragraph type="secondary" className="!mb-0">
+          Sổ cái bất biến, mới nhất trước, theo kho đang chọn.
+        </Typography.Paragraph>
+      </div>
+      <Space className="mb-4" wrap>
+        <Select
+          allowClear
+          placeholder="Loại giao dịch"
+          style={{ width: 220 }}
+          value={movementType}
+          onChange={(value) => {
+            setMovementType(value);
+            setPage(1);
+            void load(1, value, range);
+          }}
+          options={Object.keys(movementColor).map((value) => ({ value, label: value }))}
+        />
+        <DatePicker.RangePicker
+          value={range}
+          onChange={(value) => {
+            setRange(value ?? undefined);
+            setPage(1);
+            void load(1, movementType, value ?? undefined);
+          }}
+        />
+      </Space>
+      <Table
+        rowKey="id"
+        loading={loading}
+        dataSource={rows}
+        pagination={{
+          current: page,
+          total,
+          pageSize: 15,
+          onChange: (next) => {
+            setPage(next);
+            void load(next, movementType, range);
+          },
+        }}
+        columns={[
+          {
+            title: "Thời điểm",
+            dataIndex: "createdAt",
+            render: (value: string) => <span className="font-mono text-xs">{value.replace("T", " ").slice(0, 19)}</span>,
+          },
+          {
+            title: "Loại",
+            dataIndex: "movementType",
+            render: (value: MovementType) => <Tag color={movementColor[value]}>{value}</Tag>,
+          },
+          { title: "SKU", dataIndex: "sku", render: (v: string) => <span className="font-mono">{v}</span> },
+          { title: "Tên", dataIndex: "productName" },
+          { title: "Lô", dataIndex: "batchNumber", render: (v?: string) => v ?? "—" },
+          {
+            title: "Từ → Đến",
+            render: (_, record) => (
+              <span className="font-mono">
+                {record.fromLocationCode ?? "—"} → {record.toLocationCode ?? "—"}
+              </span>
+            ),
+          },
+          { title: "SL", dataIndex: "quantity" },
+          { title: "Tham chiếu", dataIndex: "referenceType" },
+        ]}
+      />
+    </section>
+  );
+}

@@ -5,6 +5,7 @@ import {
   ImportOutlined,
   LogoutOutlined,
   ShopOutlined,
+  StockOutlined,
 } from "@ant-design/icons";
 import { Button, Layout, Menu, Typography } from "antd";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -28,6 +29,17 @@ const items = [
       { key: "/inbound/putaway", label: "Put-away" },
     ],
   },
+  {
+    key: "inventory",
+    icon: <StockOutlined />,
+    label: "Inventory",
+    children: [
+      { key: "/inventory/stocks", label: "Tồn kho" },
+      { key: "/inventory/movements", label: "Sổ cái" },
+      { key: "/inventory/transfers", label: "Chuyển kho" },
+      { key: "/inventory/alerts", label: "Cảnh báo" },
+    ],
+  },
 ];
 
 export function AppLayout() {
@@ -43,14 +55,14 @@ export function AppLayout() {
         style={{ background: "var(--sidebar)", position: "sticky", top: 0, height: "100vh" }}
       >
         <div className="px-5 py-5 text-[var(--sidebar-ink)]">
-          <p className="m-0 font-mono text-xs tracking-wide text-white/60">WMS PHASE 2</p>
-          <p className="m-0 mt-1 text-lg font-semibold">Smart Inventory</p>
+          <p className="m-0 font-mono text-xs tracking-wide text-white/60">WMS · SME</p>
+          <p className="m-0 mt-1 text-lg font-semibold">FastKho</p>
         </div>
         <Menu
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          defaultOpenKeys={["inbound"]}
+          defaultOpenKeys={["inbound", "inventory"]}
           items={items}
           onClick={({ key }) => {
             if (key.startsWith("/")) {
