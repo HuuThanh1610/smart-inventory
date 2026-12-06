@@ -1,13 +1,19 @@
 package com.thanhnh.smartinventory.inventory.repository;
 
 import com.thanhnh.smartinventory.inventory.domain.InventoryStock;
+import com.thanhnh.smartinventory.inventory.dto.InventorySummaryResponse;
+import com.thanhnh.smartinventory.inventory.dto.LowStockItemResponse;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -79,5 +85,108 @@ public interface InventoryStockRepository extends JpaRepository<InventoryStock, 
             @Param("locationId") UUID locationId,
             @Param("productId") UUID productId,
             @Param("batchId") UUID batchId
+    );
+
+    @EntityGraph(attributePaths = {"warehouse", "location", "location.zone", "product", "batch"})
+    @Query("""
+            select s from InventoryStock s
+            where s.warehouse.id = :warehouseId
+              and s.deletedAt is null
+              and (:onlyAvailable = false or s.quantityOnHand > 0)
+              and (:zoneId is null or s.location.zone.id = :zoneId)
+              and (:locationId is null or s.location.id = :locationId)
+              and (:batchNumber = '' or (s.batch is not null
+                   and lower(s.batch.batchNumber) like concat('%', lower(:batchNumber), '%')))
+              and (:keyword = ''
+                   or lower(s.product.sku) like concat('%', lower(:keyword), '%')
+                   or lower(s.product.name) like concat('%', lower(:keyword), '%'))
+            """)
+    Page<InventoryStock> searchStocks(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("keyword") String keyword,
+            @Param("zoneId") UUID zoneId,
+            @Param("locationId") UUID locationId,
+            @Param("batchNumber") String batchNumber,
+            @Param("onlyAvailable") boolean onlyAvailable,
+            Pageable pageable
+    );
+
+    @Query("""
+            select new com.thanhnh.smartinventory.inventory.dto.InventorySummaryResponse(
+                p.id,
+                p.sku,
+                p.name,
+                p.unitOfMeasure,
+                coalesce(sum(s.quantityOnHand), 0),
+                coalesce(sum(s.quantityAllocated), 0),
+                coalesce(sum(s.quantityAvailable), 0),
+                p.minStockLevel,
+                coalesce(sum(s.quantityAvailable), 0) <= p.minStockLevel
+            )
+            from Product p
+            left join InventoryStock s
+              on s.product = p
+             and s.warehouse.id = :warehouseId
+             and s.deletedAt is null
+            where p.deletedAt is null
+              and p.status = com.thanhnh.smartinventory.product.domain.ProductStatus.ACTIVE
+              and (:keyword = ''
+                   or lower(p.sku) like concat('%', lower(:keyword), '%')
+                   or lower(p.name) like concat('%', lower(:keyword), '%'))
+            group by p.id, p.sku, p.name, p.unitOfMeasure, p.minStockLevel
+            order by p.sku
+            """)
+    Page<InventorySummaryResponse> summarizeByProduct(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
+
+    @Query("""
+            select new com.thanhnh.smartinventory.inventory.dto.LowStockItemResponse(
+                p.id,
+                p.sku,
+                p.name,
+                p.unitOfMeasure,
+                coalesce(sum(s.quantityAvailable), 0),
+                p.minStockLevel
+            )
+            from Product p
+            left join InventoryStock s
+              on s.product = p
+             and s.warehouse.id = :warehouseId
+             and s.deletedAt is null
+            where p.deletedAt is null
+              and p.status = com.thanhnh.smartinventory.product.domain.ProductStatus.ACTIVE
+            group by p.id, p.sku, p.name, p.unitOfMeasure, p.minStockLevel
+            having coalesce(sum(s.quantityAvailable), 0) <= p.minStockLevel
+            order by p.sku
+            """)
+    List<LowStockItemResponse> findLowStockItems(@Param("warehouseId") UUID warehouseId);
+
+    @Query("""
+            select b.id,
+                   b.batchNumber,
+                   p.id,
+                   p.sku,
+                   p.name,
+                   b.expiryDate,
+                   coalesce(sum(s.quantityOnHand), 0)
+            from Batch b
+            join b.product p
+            join InventoryStock s on s.batch = b
+            where s.warehouse.id = :warehouseId
+              and s.deletedAt is null
+              and b.deletedAt is null
+              and b.expiryDate is not null
+              and b.expiryDate <= :cutoff
+              and s.quantityOnHand > 0
+            group by b.id, b.batchNumber, p.id, p.sku, p.name, b.expiryDate
+            having coalesce(sum(s.quantityOnHand), 0) > 0
+            order by b.expiryDate
+            """)
+    List<Object[]> findExpiringBatchRows(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("cutoff") LocalDate cutoff
     );
 }

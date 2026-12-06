@@ -23,6 +23,10 @@ public class DocumentNumberService {
         return "BATCH-" + DAY.format(LocalDate.now()) + "-" + suffix();
     }
 
+    public String nextTransferNumber() {
+        return "TRF-" + DAY.format(LocalDate.now()) + "-" + suffix();
+    }
+
     private String suffix() {
         return String.format("%04d", ThreadLocalRandom.current().nextInt(0, 10000));
     }
