@@ -54,6 +54,7 @@ class InboundFlowTest {
 
     @Test
     void poReceivePutawayMovesStockAndIsIdempotent() throws Exception {
+        jdbcTemplate.update("delete from inventory_stocks where location_id = ?", RECEIVING);
         JsonNode created = body(exchange(adminToken, HCM, HttpMethod.POST, "/api/v1/purchase-orders", Map.of(
                 "supplierName", "Tan Hiep Phat",
                 "items", java.util.List.of(
