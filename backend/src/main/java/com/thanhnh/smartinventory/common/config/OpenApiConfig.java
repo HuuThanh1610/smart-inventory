@@ -16,8 +16,8 @@ public class OpenApiConfig {
     public OpenAPI smartInventoryOpenApi() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Smart Inventory System API")
-                        .description("Phase 1 Foundation — auth, warehouses, zones, locations, products")
+                        .title("FastKho API")
+                        .description("FastKho WMS — auth, inbound, inventory, transfers")
                         .version("v1"))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components()

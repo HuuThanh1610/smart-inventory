@@ -1,6 +1,6 @@
-# Smart Inventory
+# FastKho (Smart Inventory)
 
-Hệ thống WMS đa kho (modular monolith). Phase 1 Foundation: auth JWT, warehouse-scoped RBAC, master data kho / zone / location / sản phẩm. Phase 2 Inbound: PO → GRN → put-away, tồn kho theo location/batch.
+Hệ thống WMS đa kho (modular monolith) cho SME. Phase 1 Foundation: auth JWT, warehouse-scoped RBAC, master data. Phase 2 Inbound: PO → GRN → put-away. Phase 3: tồn kho realtime, sổ cái, chuyển kệ / liên kho, cảnh báo hết hàng / hết hạn.
 
 ## Chạy toàn bộ từ đầu
 
@@ -47,6 +47,11 @@ Kho mẫu: `WH-HCM`, `WH-HN`.
 | GET/POST/PUT | `/api/v1/purchase-orders` | Confirm / cancel |
 | GET/POST | `/api/v1/goods-receipts` | Header `Idempotency-Key` |
 | GET / POST confirm | `/api/v1/putaway-tasks` | Header `Idempotency-Key` |
+| GET | `/api/v1/inventory/stocks` | Tồn theo vị trí / lô |
+| GET | `/api/v1/inventory/summary` | Tổng hợp theo SKU + cờ lowStock |
+| GET | `/api/v1/inventory/movements` | Sổ cái `stock_movements` |
+| GET | `/api/v1/inventory/alerts` | Low stock + expiring batches |
+| GET/POST | `/api/v1/transfers` | Bin-to-bin, warehouse, ship, receive, cancel |
 
 Header `X-Warehouse-Id` bắt buộc cho ngữ cảnh kho. SUPER_ADMIN vào mọi kho; manager/staff chỉ kho trong `user_warehouses`. Sai kho → `403`.
 

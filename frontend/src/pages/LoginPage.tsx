@@ -21,13 +21,13 @@ export function LoginPage() {
         <div>
           <p className="font-mono text-xs tracking-[0.2em] text-white/55">MULTI-WAREHOUSE WMS</p>
           <h1 className="mt-4 max-w-md text-balance text-4xl font-semibold leading-tight">
-            Chọn đúng kho. Làm đúng việc.
+            FastKho — chọn đúng kho, làm đúng việc.
           </h1>
           <p className="mt-6 max-w-sm text-base text-white/70">
             Đăng nhập để quản lý kho, zone, bin location và master data sản phẩm trong phạm vi được gán.
           </p>
         </div>
-        <p className="font-mono text-xs text-white/45">Phase 1 Foundation · Smart Inventory</p>
+        <p className="font-mono text-xs text-white/45">FastKho · Tồn kho realtime · Chuyển kệ / liên kho</p>
       </aside>
       <main className="flex items-center justify-center bg-[var(--bg)] px-8 py-16">
         <div className="w-full max-w-sm">
