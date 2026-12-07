@@ -43,4 +43,40 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, UU
             @Param("toDate") Instant toDate,
             Pageable pageable
     );
+
+    @Query(value = """
+            select (m.created_at at time zone 'UTC')::date as day,
+                   m.movement_type,
+                   coalesce(sum(m.quantity), 0)
+            from stock_movements m
+            where m.warehouse_id = :warehouseId
+              and m.created_at >= :from
+              and m.created_at < :to
+              and m.movement_type in ('INBOUND_RECEIVE', 'SHIP')
+            group by day, m.movement_type
+            order by day
+            """, nativeQuery = true)
+    List<Object[]> sumInboundOutboundByDay(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("from") Instant from,
+            @Param("to") Instant to
+    );
+
+    @Query("""
+            select p.id, p.sku, p.name, coalesce(sum(m.quantity), 0)
+            from StockMovement m
+            join m.product p
+            where m.warehouse.id = :warehouseId
+              and m.movementType = com.thanhnh.smartinventory.inventory.domain.MovementType.SHIP
+              and m.createdAt >= :from
+              and m.createdAt < :to
+            group by p.id, p.sku, p.name
+            order by coalesce(sum(m.quantity), 0) desc, p.sku
+            """)
+    List<Object[]> topShippedSkus(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("from") Instant from,
+            @Param("to") Instant to,
+            Pageable pageable
+    );
 }

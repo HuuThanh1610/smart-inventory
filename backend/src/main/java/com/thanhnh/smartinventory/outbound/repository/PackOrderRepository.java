@@ -18,6 +18,8 @@ public interface PackOrderRepository extends JpaRepository<PackOrder, UUID> {
 
     boolean existsByPackNumber(String packNumber);
 
+    long countByWarehouseIdAndStatusAndDeletedAtIsNull(UUID warehouseId, PackOrderStatus status);
+
     @EntityGraph(attributePaths = {
             "warehouse",
             "salesOrder",

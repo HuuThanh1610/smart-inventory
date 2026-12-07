@@ -25,6 +25,8 @@ public interface PutawayTaskRepository extends JpaRepository<PutawayTask, UUID> 
     @Query("select t from PutawayTask t where t.id = :id and t.warehouse.id = :warehouseId")
     Optional<PutawayTask> lockByIdAndWarehouseId(@Param("id") UUID id, @Param("warehouseId") UUID warehouseId);
 
+    long countByWarehouseIdAndStatusAndDeletedAtIsNull(UUID warehouseId, PutawayTaskStatus status);
+
     @EntityGraph(attributePaths = {
             "product", "batch", "fromLocation", "suggestedLocation", "actualLocation", "goodsReceipt"
     })

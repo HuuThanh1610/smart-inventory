@@ -12,12 +12,30 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface SalesOrderRepository extends JpaRepository<SalesOrder, UUID> {
 
     boolean existsBySoNumber(String soNumber);
+
+    @Query("""
+            select so.channel, count(so)
+            from SalesOrder so
+            where so.warehouse.id = :warehouseId
+              and so.deletedAt is null
+              and so.status <> com.thanhnh.smartinventory.outbound.domain.SalesOrderStatus.CANCELLED
+              and so.createdAt >= :from
+              and so.createdAt < :to
+            group by so.channel
+            """)
+    List<Object[]> countByChannelSince(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("from") Instant from,
+            @Param("to") Instant to
+    );
 
     @EntityGraph(attributePaths = {
             "warehouse",

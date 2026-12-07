@@ -5,6 +5,7 @@ import com.thanhnh.smartinventory.common.security.WarehouseContext;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -49,7 +50,7 @@ public class SecurityConfig {
                         .accessDeniedHandler((request, response, accessDeniedException) -> writeError(
                                 response, HttpServletResponse.SC_FORBIDDEN, "You are not allowed to access this warehouse")))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh").permitAll()
+                        .requestMatchers("/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/health").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .anyRequest().authenticated())
@@ -81,7 +82,11 @@ public class SecurityConfig {
                 WarehouseContext.WAREHOUSE_HEADER,
                 "Idempotency-Key"
         ));
-        configuration.setExposedHeaders(List.of(WarehouseContext.WAREHOUSE_HEADER, "Idempotency-Key"));
+        configuration.setExposedHeaders(List.of(
+                WarehouseContext.WAREHOUSE_HEADER,
+                "Idempotency-Key",
+                HttpHeaders.CONTENT_DISPOSITION
+        ));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

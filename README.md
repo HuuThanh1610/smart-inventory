@@ -1,29 +1,58 @@
 # FastKho (Smart Inventory)
 
-Hệ thống WMS đa kho (modular monolith) cho SME. Phase 1 Foundation: auth JWT, warehouse-scoped RBAC, master data. Phase 2 Inbound: PO → GRN → put-away. Phase 3: tồn kho realtime, sổ cái, chuyển kệ / liên kho, cảnh báo hết hàng / hết hạn. Phase 4 Outbound: đơn xuất, giữ hàng FEFO/FIFO, picking, scan-to-pack, vận đơn. Phase 5: hàng hoàn RMA và kiểm kê Blind Count.
+WMS modular monolith cho SME và shop online đa kênh tại Việt Nam (Shopee, TikTok Shop, Lazada, Facebook). Theo dõi tồn realtime theo kệ/lô, giữ hàng FEFO/FIFO, picking/pack/ship, hàng hoàn RMA, kiểm kê blind count, dashboard KPI và xuất Excel/CSV.
 
-## Chạy toàn bộ từ đầu
+## Kiến trúc
+
+- **Backend:** Spring Boot 3.4.4 / Java 21, PostgreSQL 16, Redis 7, Flyway, JWT + `X-Warehouse-Id`
+- **Frontend:** React 18 / Vite / TypeScript / Ant Design / Zustand
+- **Envelope:** `{ success, message, data, timestamp }`
+- **Phân quyền kho:** SUPER_ADMIN mọi kho; manager/staff chỉ kho trong `user_warehouses`
+
+## Tính năng
+
+| Phase | Nội dung |
+| --- | --- |
+| 1 Foundation | Auth JWT, warehouse-scoped RBAC, master data kho / zone / location / SKU |
+| 2 Inbound | PO → GRN → put-away |
+| 3 Core storage | Tồn realtime, sổ cái, chuyển kệ / liên kho, cảnh báo hết hàng / hết hạn |
+| 4 Outbound | Đơn xuất, allocate FEFO/FIFO, pick, scan-to-pack, vận đơn |
+| 5 Returns & audit | RMA vào QUARANTINE, QC restock/write-off, kiểm kê blind count |
+| 6 Dashboard & reports | KPI, nhập/xuất, kênh bán, dead stock, xuất Excel/CSV, Docker full stack |
+
+## Chạy nhanh — Dev local
+
+Giữ `docker-compose.yml` chỉ cho Postgres + Redis.
 
 ```bash
-# 1. Hạ tầng
 cp .env.example .env
 docker compose up -d
 
-# 2. Backend (http://localhost:8080)
 cd backend
 cp .env.example .env   # tùy chọn
-mvn spring-boot:run
+mvn spring-boot:run    # http://localhost:8080
 
-# 3. Frontend (http://localhost:5173)
 cd frontend
 cp .env.example .env
 npm install
-npm run dev
+npm run dev            # http://localhost:5173
 ```
 
 Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) — Authorize bằng Bearer JWT.
 
-## Tài khoản seed
+## Chạy nhanh — Full Docker
+
+Một lệnh cho Postgres, Redis, backend và frontend:
+
+```bash
+docker compose -f docker-compose.full.yml up --build -d
+```
+
+- UI: [http://localhost](http://localhost) (port `80`, đổi bằng `FRONTEND_PORT`)
+- API: [http://localhost:8080](http://localhost:8080)
+- Nginx proxy `/api/` sang backend
+
+## Tài khoản demo
 
 | Username | Password | Role | Kho |
 | --- | --- | --- | --- |
@@ -32,33 +61,21 @@ Swagger UI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagge
 
 Kho mẫu: `WH-HCM`, `WH-HN`.
 
-## API Phase 1
+## API chính
 
 | Method | Path | Ghi chú |
 | --- | --- | --- |
-| POST | `/api/v1/auth/login` | Access + refresh token, user, `warehouseIds` |
-| POST | `/api/v1/auth/refresh` | |
-| GET | `/api/v1/auth/me` | |
-| GET/POST | `/api/v1/warehouses` | Tạo/xóa: SUPER_ADMIN |
-| GET/PUT/DELETE | `/api/v1/warehouses/{id}` | |
-| CRUD | `/api/v1/warehouses/{warehouseId}/zones` | Scope theo kho |
-| CRUD | `/api/v1/warehouses/{warehouseId}/locations` | `POST .../bulk` tạo Aisle-Rack-Shelf-Bin |
-| CRUD | `/api/v1/products` | Lọc SKU / barcode / trackingType |
-| GET/POST/PUT | `/api/v1/purchase-orders` | Confirm / cancel |
-| GET/POST | `/api/v1/goods-receipts` | Header `Idempotency-Key` |
-| GET / POST confirm | `/api/v1/putaway-tasks` | Header `Idempotency-Key` |
-| GET | `/api/v1/inventory/stocks` | Tồn theo vị trí / lô |
-| GET | `/api/v1/inventory/summary` | Tổng hợp theo SKU + cờ lowStock |
-| GET | `/api/v1/inventory/movements` | Sổ cái `stock_movements` |
-| GET | `/api/v1/inventory/alerts` | Low stock + expiring batches |
-| GET/POST | `/api/v1/transfers` | Bin-to-bin, warehouse, ship, receive, cancel |
-| GET/POST | `/api/v1/sales-orders` | Confirm/allocate FEFO-FIFO, cancel |
-| GET / POST complete | `/api/v1/pick-lists` | Header `Idempotency-Key` |
-| GET/POST | `/api/v1/pack-orders` | start, scan, complete |
-| GET/POST | `/api/v1/shipments` | Header `Idempotency-Key` |
-| GET/POST | `/api/v1/returns` | Receive + inspect, header `Idempotency-Key` |
-| GET/POST | `/api/v1/cycle-counts` | Submit, approve, reject |
+| POST | `/api/v1/auth/login` | Access + refresh token |
+| GET | `/api/v1/health` | Healthcheck Docker |
+| CRUD | `/api/v1/warehouses`, `/zones`, `/locations`, `/products` | Master data |
+| GET/POST | `/api/v1/purchase-orders`, `/goods-receipts`, `/putaway-tasks` | Inbound |
+| GET | `/api/v1/inventory/stocks`, `/summary`, `/movements`, `/alerts` | Tồn & sổ cái |
+| GET/POST | `/api/v1/transfers` | Bin-to-bin / liên kho |
+| GET/POST | `/api/v1/sales-orders`, `/pick-lists`, `/pack-orders`, `/shipments` | Outbound |
+| GET/POST | `/api/v1/returns`, `/cycle-counts` | RMA & kiểm kê |
+| GET | `/api/v1/dashboard/overview` | KPI, kênh bán, dead stock (`days`, `deadStockDays`) |
+| GET | `/api/v1/reports/inventory-stocks/export` | `format=xlsx\|csv` |
+| GET | `/api/v1/reports/stock-movements/export` | `fromDate`, `toDate` |
+| GET | `/api/v1/reports/dead-stock/export` | `days` |
 
-Header `X-Warehouse-Id` bắt buộc cho ngữ cảnh kho. SUPER_ADMIN vào mọi kho; manager/staff chỉ kho trong `user_warehouses`. Sai kho → `403`.
-
-Mọi response: `{ success, message, data, timestamp }`.
+Header `X-Warehouse-Id` bắt buộc cho ngữ cảnh kho. Sai kho → `403`.

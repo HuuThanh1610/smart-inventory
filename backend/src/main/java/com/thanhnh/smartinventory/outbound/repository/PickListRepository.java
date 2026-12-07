@@ -18,6 +18,8 @@ public interface PickListRepository extends JpaRepository<PickList, UUID> {
 
     boolean existsByPickNumber(String pickNumber);
 
+    long countByWarehouseIdAndStatusAndDeletedAtIsNull(UUID warehouseId, PickListStatus status);
+
     @EntityGraph(attributePaths = {
             "warehouse",
             "salesOrder",
