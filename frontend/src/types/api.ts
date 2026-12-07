@@ -431,3 +431,75 @@ export interface SalesOrder {
   createdAt: string;
   updatedAt: string;
 }
+
+export type ReturnReason = "COD_REFUSED" | "DAMAGED" | "WRONG_ITEM" | "CUSTOMER_CHANGE_MIND" | "OTHER";
+export type ReturnStatus = "RECEIVED" | "COMPLETED" | "CANCELLED";
+export type ReturnDisposition = "PENDING" | "RESTOCKED" | "WRITTEN_OFF" | "PARTIAL";
+export type CycleCountStatus = "OPEN" | "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "CANCELLED";
+
+export interface ReturnOrderItem {
+  id: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  batchId?: string;
+  batchNumber?: string;
+  returnedQty: number;
+  goodQty: number;
+  damagedQty: number;
+  restockLocationId?: string;
+  restockLocationCode?: string;
+  disposition: ReturnDisposition;
+}
+
+export interface ReturnOrder {
+  id: string;
+  warehouseId: string;
+  rmaNumber: string;
+  salesOrderId?: string;
+  soNumber?: string;
+  reason: ReturnReason;
+  quarantineLocationId: string;
+  quarantineLocationCode: string;
+  status: ReturnStatus;
+  receivedBy?: string;
+  receivedAt?: string;
+  inspectedBy?: string;
+  inspectedAt?: string;
+  note?: string;
+  items: ReturnOrderItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CycleCountItem {
+  id: string;
+  locationId: string;
+  locationCode: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  batchId?: string;
+  batchNumber?: string;
+  systemQty?: number | null;
+  countedQty?: number | null;
+  varianceQty?: number | null;
+  note?: string;
+}
+
+export interface CycleCountSession {
+  id: string;
+  warehouseId: string;
+  sessionNumber: string;
+  zoneId?: string;
+  zoneCode?: string;
+  blindCount: boolean;
+  status: CycleCountStatus;
+  assignedTo?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  note?: string;
+  items: CycleCountItem[];
+  createdAt: string;
+  updatedAt: string;
+}
