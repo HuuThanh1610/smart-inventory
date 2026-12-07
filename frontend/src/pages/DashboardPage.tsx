@@ -12,7 +12,7 @@ export function DashboardPage() {
         Dashboard
       </Typography.Title>
       <Typography.Paragraph type="secondary">
-        FastKho theo dõi tồn kho realtime, sổ cái bất biến và chuyển kệ / liên kho theo kho đang chọn.
+        FastKho theo dõi tồn kho realtime, sổ cái bất biến, chuyển kho và xuất hàng FEFO/FIFO theo kho đang chọn.
       </Typography.Paragraph>
       <div className="mt-6 border border-[var(--border)] bg-[var(--bg)] p-5">
         <p className="m-0 text-sm text-[var(--muted)]">Kho đang chọn</p>

@@ -1,6 +1,7 @@
 import {
   AppstoreOutlined,
   DashboardOutlined,
+  ExportOutlined,
   InboxOutlined,
   ImportOutlined,
   LogoutOutlined,
@@ -40,6 +41,17 @@ const items = [
       { key: "/inventory/alerts", label: "Cảnh báo" },
     ],
   },
+  {
+    key: "outbound",
+    icon: <ExportOutlined />,
+    label: "Outbound",
+    children: [
+      { key: "/outbound/sales-orders", label: "Đơn xuất hàng" },
+      { key: "/outbound/picking", label: "Lấy hàng" },
+      { key: "/outbound/packing", label: "Đóng gói" },
+      { key: "/outbound/shipping", label: "Xuất kho" },
+    ],
+  },
 ];
 
 export function AppLayout() {
@@ -62,7 +74,7 @@ export function AppLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          defaultOpenKeys={["inbound", "inventory"]}
+          defaultOpenKeys={["inbound", "inventory", "outbound"]}
           items={items}
           onClick={({ key }) => {
             if (key.startsWith("/")) {
