@@ -18,6 +18,8 @@ public interface CycleCountSessionRepository extends JpaRepository<CycleCountSes
 
     boolean existsBySessionNumber(String sessionNumber);
 
+    long countByWarehouseIdAndStatusAndDeletedAtIsNull(UUID warehouseId, CycleCountStatus status);
+
     @EntityGraph(attributePaths = {
             "warehouse",
             "zone",

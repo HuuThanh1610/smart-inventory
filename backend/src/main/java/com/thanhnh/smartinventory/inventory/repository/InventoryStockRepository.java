@@ -13,6 +13,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -226,5 +227,60 @@ public interface InventoryStockRepository extends JpaRepository<InventoryStock, 
     List<Object[]> findExpiringBatchRows(
             @Param("warehouseId") UUID warehouseId,
             @Param("cutoff") LocalDate cutoff
+    );
+
+    @Query("""
+            select count(distinct s.product.id)
+            from InventoryStock s
+            where s.warehouse.id = :warehouseId
+              and s.deletedAt is null
+              and s.quantityOnHand > 0
+            """)
+    long countSkusInStock(@Param("warehouseId") UUID warehouseId);
+
+    @Query("""
+            select coalesce(sum(s.quantityOnHand), 0),
+                   coalesce(sum(s.quantityAvailable), 0),
+                   coalesce(sum(s.quantityAllocated), 0)
+            from InventoryStock s
+            where s.warehouse.id = :warehouseId
+              and s.deletedAt is null
+            """)
+    List<Object[]> sumQuantities(@Param("warehouseId") UUID warehouseId);
+
+    @Query("""
+            select coalesce(sum(s.quantityOnHand), 0)
+            from InventoryStock s
+            join s.location l
+            join l.zone z
+            where s.warehouse.id = :warehouseId
+              and s.deletedAt is null
+              and l.deletedAt is null
+              and z.type = com.thanhnh.smartinventory.warehouse.domain.ZoneType.STORAGE
+              and l.maxCapacity is not null
+              and l.maxCapacity > 0
+            """)
+    BigDecimal sumStorageOnHand(@Param("warehouseId") UUID warehouseId);
+
+    @Query("""
+            select p.id, p.sku, p.name,
+                   coalesce(sum(s.quantityOnHand), 0),
+                   max(ship.createdAt)
+            from Product p
+            join InventoryStock s on s.product = p and s.warehouse.id = :warehouseId and s.deletedAt is null
+            left join StockMovement ship
+              on ship.product = p
+             and ship.warehouse.id = :warehouseId
+             and ship.movementType = com.thanhnh.smartinventory.inventory.domain.MovementType.SHIP
+            where p.deletedAt is null
+            group by p.id, p.sku, p.name
+            having coalesce(sum(s.quantityOnHand), 0) > 0
+               and (max(ship.createdAt) is null or max(ship.createdAt) < :cutoff)
+            order by coalesce(sum(s.quantityOnHand), 0) desc, p.sku
+            """)
+    List<Object[]> findDeadStock(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("cutoff") Instant cutoff,
+            Pageable pageable
     );
 }

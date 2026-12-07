@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -52,4 +53,16 @@ public interface LocationRepository extends JpaRepository<Location, UUID> {
             @Param("zoneType") ZoneType zoneType,
             @Param("status") LocationStatus status
     );
+
+    @Query("""
+            select coalesce(sum(l.maxCapacity), 0)
+            from Location l
+            join l.zone z
+            where l.warehouse.id = :warehouseId
+              and l.deletedAt is null
+              and z.type = com.thanhnh.smartinventory.warehouse.domain.ZoneType.STORAGE
+              and l.maxCapacity is not null
+              and l.maxCapacity > 0
+            """)
+    BigDecimal sumStorageCapacity(@Param("warehouseId") UUID warehouseId);
 }
