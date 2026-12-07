@@ -66,13 +66,14 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         selectedWarehouseId: state.selectedWarehouseId,
       }),
-      onRehydrateStorage: () => (state, error) => {
-        if (error || !state) {
-          useAuthStore.setState({ hasHydrated: true });
-          return;
-        }
-        const selectedWarehouseId = resolveWarehouse(state.selectedWarehouseId, state.user);
-        useAuthStore.setState({ selectedWarehouseId, hasHydrated: true });
+      onRehydrateStorage: () => () => {
+        queueMicrotask(() => {
+          const current = useAuthStore.getState();
+          useAuthStore.setState({
+            selectedWarehouseId: resolveWarehouse(current.selectedWarehouseId, current.user),
+            hasHydrated: true,
+          });
+        });
       },
     },
   ),
