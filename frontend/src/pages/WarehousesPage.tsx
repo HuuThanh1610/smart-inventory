@@ -7,6 +7,7 @@ import type { Warehouse, WarehouseStatus } from "../types/api";
 
 export function WarehousesPage() {
   const role = useAuthStore((state) => state.user?.role);
+  const warehouseId = useAuthStore((state) => state.selectedWarehouseId);
   const [rows, setRows] = useState<Warehouse[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -32,9 +33,10 @@ export function WarehousesPage() {
   }
 
   useEffect(() => {
+    setPage(1);
     void load(1, keyword);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [warehouseId]);
 
   return (
     <section>
