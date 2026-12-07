@@ -503,3 +503,52 @@ export interface CycleCountSession {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface PendingTasks {
+  putawayPending: number;
+  pickPending: number;
+  packInProgress: number;
+  returnPending: number;
+  cycleCountPendingApproval: number;
+}
+
+export interface ChannelCount {
+  channel: SalesChannel;
+  orderCount: number;
+}
+
+export interface DailyFlow {
+  date: string;
+  inboundQty: number;
+  outboundQty: number;
+}
+
+export interface TopMovingSku {
+  productId: string;
+  sku: string;
+  productName: string;
+  shippedQty: number;
+}
+
+export interface DeadStockItem {
+  productId: string;
+  sku: string;
+  productName: string;
+  totalOnHand: number;
+  lastShippedAt?: string | null;
+}
+
+export interface DashboardOverview {
+  totalSkusInStock: number;
+  totalOnHand: number;
+  totalAvailable: number;
+  totalAllocated: number;
+  lowStockCount: number;
+  expiringBatchCount: number;
+  warehouseUtilizationPercent: number;
+  pendingTasks: PendingTasks;
+  ordersByChannel: ChannelCount[];
+  inboundOutboundTrend: DailyFlow[];
+  topMovingSkus: TopMovingSku[];
+  deadStock: DeadStockItem[];
+}

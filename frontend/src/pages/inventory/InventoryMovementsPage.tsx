@@ -1,6 +1,7 @@
-import { DatePicker, Select, Space, Table, Tag, Typography, message } from "antd";
+import { Button, DatePicker, Select, Space, Table, Tag, Typography, message } from "antd";
 import type { TimeRangePickerProps } from "antd";
 import { useEffect, useState } from "react";
+import { downloadReport } from "../../api/dashboard";
 import { listStockMovements } from "../../api/inventory";
 import { extractError } from "../../api/http";
 import { useAuthStore } from "../../store/auth-store";
@@ -66,6 +67,34 @@ export function InventoryMovementsPage() {
         </Typography.Paragraph>
       </div>
       <Space className="mb-4" wrap>
+        <Button
+          onClick={() => {
+            const from = range?.[0]?.startOf("day").toISOString() ?? "";
+            const to = range?.[1]?.endOf("day").toISOString() ?? "";
+            const query = new URLSearchParams({ format: "xlsx" });
+            if (from) query.set("fromDate", from);
+            if (to) query.set("toDate", to);
+            void downloadReport(`/reports/stock-movements/export?${query}`, "stock-movements.xlsx").catch((error) =>
+              message.error(extractError(error, "Không xuất Excel")),
+            );
+          }}
+        >
+          Xuất Excel
+        </Button>
+        <Button
+          onClick={() => {
+            const from = range?.[0]?.startOf("day").toISOString() ?? "";
+            const to = range?.[1]?.endOf("day").toISOString() ?? "";
+            const query = new URLSearchParams({ format: "csv" });
+            if (from) query.set("fromDate", from);
+            if (to) query.set("toDate", to);
+            void downloadReport(`/reports/stock-movements/export?${query}`, "stock-movements.csv").catch((error) =>
+              message.error(extractError(error, "Không xuất CSV")),
+            );
+          }}
+        >
+          Xuất CSV
+        </Button>
         <Select
           allowClear
           placeholder="Loại giao dịch"

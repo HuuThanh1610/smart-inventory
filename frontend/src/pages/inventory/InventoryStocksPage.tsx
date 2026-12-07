@@ -1,5 +1,6 @@
 import { Button, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography, message } from "antd";
 import { useEffect, useState } from "react";
+import { downloadReport } from "../../api/dashboard";
 import { listInventoryStocks, listInventorySummary } from "../../api/inventory";
 import { listLocations } from "../../api/locations";
 import { createBinToBinTransfer } from "../../api/transfers";
@@ -73,18 +74,26 @@ export function InventoryStocksPage() {
             Theo kho đang chọn. Chuyển kệ nhanh trừ nguồn / cộng đích trong một bước.
           </Typography.Paragraph>
         </div>
-        <Select
-          value={mode}
-          style={{ width: 240 }}
-          onChange={(value) => {
-            setMode(value);
-            setPage(1);
-          }}
-          options={[
-            { value: "summary", label: "Tổng hợp theo SKU" },
-            { value: "detail", label: "Chi tiết vị trí & lô" },
-          ]}
-        />
+        <Space wrap>
+          <Select
+            value={mode}
+            style={{ width: 240 }}
+            onChange={(value) => {
+              setMode(value);
+              setPage(1);
+            }}
+            options={[
+              { value: "summary", label: "Tổng hợp theo SKU" },
+              { value: "detail", label: "Chi tiết vị trí & lô" },
+            ]}
+          />
+          <Button onClick={() => void downloadReport("/reports/inventory-stocks/export?format=xlsx", "inventory-stocks.xlsx").catch((error) => message.error(extractError(error, "Không xuất Excel")))}>
+            Xuất Excel
+          </Button>
+          <Button onClick={() => void downloadReport("/reports/inventory-stocks/export?format=csv", "inventory-stocks.csv").catch((error) => message.error(extractError(error, "Không xuất CSV")))}>
+            Xuất CSV
+          </Button>
+        </Space>
       </div>
       <Space className="mb-4" wrap>
         <Input.Search
