@@ -72,6 +72,19 @@ public interface InventoryStockRepository extends JpaRepository<InventoryStock, 
             @Param("productId") UUID productId
     );
 
+    @EntityGraph(attributePaths = {"warehouse", "location", "location.zone", "product", "batch"})
+    @Query("""
+            select s from InventoryStock s
+            where s.warehouse.id = :warehouseId
+              and s.deletedAt is null
+              and s.quantityOnHand > 0
+              and (:zoneId is null or s.location.zone.id = :zoneId)
+            """)
+    List<InventoryStock> findOnHandForCycleCount(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("zoneId") UUID zoneId
+    );
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             select s from InventoryStock s
