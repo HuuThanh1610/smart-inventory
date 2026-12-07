@@ -27,6 +27,22 @@ public class DocumentNumberService {
         return "TRF-" + DAY.format(LocalDate.now()) + "-" + suffix();
     }
 
+    public String nextSoNumber() {
+        return "SO-" + DAY.format(LocalDate.now()) + "-" + suffix();
+    }
+
+    public String nextPickNumber() {
+        return "PCK-" + DAY.format(LocalDate.now()) + "-" + suffix();
+    }
+
+    public String nextPackNumber() {
+        return "PAK-" + DAY.format(LocalDate.now()) + "-" + suffix();
+    }
+
+    public String nextShipmentNumber() {
+        return "SHP-" + DAY.format(LocalDate.now()) + "-" + suffix();
+    }
+
     private String suffix() {
         return String.format("%04d", ThreadLocalRandom.current().nextInt(0, 10000));
     }

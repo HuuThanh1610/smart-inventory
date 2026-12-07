@@ -13,6 +13,10 @@ import { InventoryStocksPage } from "./pages/inventory/InventoryStocksPage";
 import { InventoryMovementsPage } from "./pages/inventory/InventoryMovementsPage";
 import { InventoryTransfersPage } from "./pages/inventory/InventoryTransfersPage";
 import { InventoryAlertsPage } from "./pages/inventory/InventoryAlertsPage";
+import { SalesOrdersPage } from "./pages/outbound/SalesOrdersPage";
+import { PickingPage } from "./pages/outbound/PickingPage";
+import { PackingPage } from "./pages/outbound/PackingPage";
+import { ShippingPage } from "./pages/outbound/ShippingPage";
 
 export default function App() {
   return (
@@ -32,6 +36,10 @@ export default function App() {
             <Route path="/inventory/movements" element={<InventoryMovementsPage />} />
             <Route path="/inventory/transfers" element={<InventoryTransfersPage />} />
             <Route path="/inventory/alerts" element={<InventoryAlertsPage />} />
+            <Route path="/outbound/sales-orders" element={<SalesOrdersPage />} />
+            <Route path="/outbound/picking" element={<PickingPage />} />
+            <Route path="/outbound/packing" element={<PackingPage />} />
+            <Route path="/outbound/shipping" element={<ShippingPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

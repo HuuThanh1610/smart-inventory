@@ -311,3 +311,123 @@ export interface StockTransfer {
   createdAt: string;
   updatedAt: string;
 }
+
+export type SalesChannel = "MANUAL" | "SHOPEE" | "TIKTOK" | "LAZADA" | "FACEBOOK";
+export type SalesOrderStatus =
+  | "DRAFT"
+  | "ALLOCATED"
+  | "PICKING"
+  | "PICKED"
+  | "PACKED"
+  | "SHIPPED"
+  | "CANCELLED";
+export type PickListStatus = "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+export type PickTaskStatus = "PENDING" | "COMPLETED";
+export type PackOrderStatus = "IN_PROGRESS" | "COMPLETED";
+export type ShipmentStatus = "SHIPPED";
+export type Carrier = "GHN" | "GHTK" | "SPX" | "VIETTEL_POST" | "SELF";
+
+export interface SalesOrderItem {
+  id: string;
+  productId: string;
+  sku: string;
+  barcode: string;
+  productName: string;
+  trackingType: TrackingType;
+  orderedQty: number;
+  allocatedQty: number;
+  pickedQty: number;
+  packedQty: number;
+}
+
+export interface PickTask {
+  id: string;
+  salesOrderItemId: string;
+  productId: string;
+  sku: string;
+  productName: string;
+  batchId?: string;
+  batchNumber?: string;
+  expiryDate?: string;
+  fromLocationId: string;
+  fromLocationCode: string;
+  aisle?: string;
+  rack?: string;
+  shelf?: string;
+  bin?: string;
+  toLocationId?: string;
+  toLocationCode?: string;
+  requiredQty: number;
+  pickedQty: number;
+  status: PickTaskStatus;
+}
+
+export interface PickList {
+  id: string;
+  warehouseId: string;
+  pickNumber: string;
+  salesOrderId: string;
+  soNumber: string;
+  salesOrderStatus: SalesOrderStatus;
+  customerName: string;
+  status: PickListStatus;
+  assignedTo?: string;
+  completedAt?: string;
+  tasks: PickTask[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PackOrder {
+  id: string;
+  warehouseId: string;
+  salesOrderId: string;
+  soNumber: string;
+  salesOrderStatus: SalesOrderStatus;
+  customerName: string;
+  packNumber: string;
+  packedBy?: string;
+  packedAt?: string;
+  packageWeight?: number;
+  status: PackOrderStatus;
+  items: SalesOrderItem[];
+  fullyPacked: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Shipment {
+  id: string;
+  warehouseId: string;
+  salesOrderId: string;
+  soNumber: string;
+  salesOrderStatus: SalesOrderStatus;
+  customerName: string;
+  packOrderId: string;
+  packNumber: string;
+  shipmentNumber: string;
+  carrier: Carrier;
+  trackingNumber: string;
+  shippedBy?: string;
+  shippedAt?: string;
+  status: ShipmentStatus;
+  createdAt: string;
+}
+
+export interface SalesOrder {
+  id: string;
+  warehouseId: string;
+  soNumber: string;
+  channel: SalesChannel;
+  customerName: string;
+  customerPhone?: string;
+  shippingAddress?: string;
+  status: SalesOrderStatus;
+  note?: string;
+  items: SalesOrderItem[];
+  pickList?: PickList | null;
+  packOrder?: PackOrder | null;
+  shipment?: Shipment | null;
+  createdAt: string;
+  updatedAt: string;
+}

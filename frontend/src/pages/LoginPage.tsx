@@ -8,8 +8,13 @@ import { useAuthStore } from "../store/auth-store";
 export function LoginPage() {
   const navigate = useNavigate();
   const accessToken = useAuthStore((state) => state.accessToken);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
   const setSession = useAuthStore((state) => state.setSession);
   const [loading, setLoading] = useState(false);
+
+  if (!hasHydrated) {
+    return null;
+  }
 
   if (accessToken) {
     return <Navigate to="/" replace />;

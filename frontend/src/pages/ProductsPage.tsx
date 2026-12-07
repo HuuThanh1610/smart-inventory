@@ -7,6 +7,7 @@ import type { Product, TrackingType } from "../types/api";
 
 export function ProductsPage() {
   const role = useAuthStore((state) => state.user?.role);
+  const warehouseId = useAuthStore((state) => state.selectedWarehouseId);
   const canEdit = role === "SUPER_ADMIN" || role === "WAREHOUSE_MANAGER";
   const canDelete = role === "SUPER_ADMIN";
   const [rows, setRows] = useState<Product[]>([]);
@@ -38,9 +39,10 @@ export function ProductsPage() {
   }
 
   useEffect(() => {
-    void load(1, "", undefined);
+    setPage(1);
+    void load(1, keyword, trackingType);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [warehouseId]);
 
   return (
     <section>

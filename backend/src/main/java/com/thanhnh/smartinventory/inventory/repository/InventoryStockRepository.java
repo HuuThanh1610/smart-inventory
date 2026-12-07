@@ -72,6 +72,31 @@ public interface InventoryStockRepository extends JpaRepository<InventoryStock, 
             @Param("productId") UUID productId
     );
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select s from InventoryStock s
+            join s.location l
+            join l.zone z
+            left join s.batch b
+            where s.warehouse.id = :warehouseId
+              and s.product.id = :productId
+              and s.deletedAt is null
+              and s.quantityAvailable > 0
+              and z.type = com.thanhnh.smartinventory.warehouse.domain.ZoneType.STORAGE
+            order by
+              case when b is null or b.expiryDate is null then 1 else 0 end,
+              b.expiryDate asc,
+              s.createdAt asc,
+              l.aisle asc,
+              l.rack asc,
+              l.shelf asc,
+              l.bin asc
+            """)
+    List<InventoryStock> lockAvailableStorageByProduct(
+            @Param("warehouseId") UUID warehouseId,
+            @Param("productId") UUID productId
+    );
+
     @Query("""
             select s from InventoryStock s
             where s.warehouse.id = :warehouseId
