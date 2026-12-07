@@ -63,6 +63,8 @@ class OutboundFlowTest {
         clearProductStock(CARTON);
         jdbcTemplate.update("delete from stock_movements where batch_id in (?, ?)", BATCH_EARLY, BATCH_LATE);
         jdbcTemplate.update("delete from pick_tasks where batch_id in (?, ?)", BATCH_EARLY, BATCH_LATE);
+        jdbcTemplate.update("delete from cycle_count_items where batch_id in (?, ?)", BATCH_EARLY, BATCH_LATE);
+        jdbcTemplate.update("delete from return_order_items where batch_id in (?, ?)", BATCH_EARLY, BATCH_LATE);
         jdbcTemplate.update("delete from batches where id in (?, ?)", BATCH_EARLY, BATCH_LATE);
         jdbcTemplate.update(
                 """
