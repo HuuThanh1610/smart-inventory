@@ -45,6 +45,78 @@ public class InventoryStockService {
         return inventoryStockRepository.save(stock);
     }
 
+    public InventoryStock allocate(
+            Warehouse warehouse,
+            Location location,
+            Product product,
+            Batch batch,
+            BigDecimal quantity
+    ) {
+        InventoryStock stock = lockOrCreate(warehouse, location, product, batch);
+        if (stock.getQuantityAvailable().compareTo(quantity) < 0) {
+            throw new BadRequestException("Insufficient available stock for SKU " + product.getSku());
+        }
+        stock.setQuantityAvailable(stock.getQuantityAvailable().subtract(quantity));
+        stock.setQuantityAllocated(stock.getQuantityAllocated().add(quantity));
+        return inventoryStockRepository.save(stock);
+    }
+
+    public InventoryStock releaseAllocation(
+            Warehouse warehouse,
+            Location location,
+            Product product,
+            Batch batch,
+            BigDecimal quantity
+    ) {
+        InventoryStock stock = lockOrCreate(warehouse, location, product, batch);
+        if (stock.getQuantityAllocated().compareTo(quantity) < 0) {
+            throw new BadRequestException("Insufficient allocated stock for SKU " + product.getSku());
+        }
+        stock.setQuantityAllocated(stock.getQuantityAllocated().subtract(quantity));
+        stock.setQuantityAvailable(stock.getQuantityAvailable().add(quantity));
+        return inventoryStockRepository.save(stock);
+    }
+
+    public void moveAllocated(
+            Warehouse warehouse,
+            Location from,
+            Location to,
+            Product product,
+            Batch batch,
+            BigDecimal quantity
+    ) {
+        InventoryStock source = lockOrCreate(warehouse, from, product, batch);
+        if (source.getQuantityOnHand().compareTo(quantity) < 0
+                || source.getQuantityAllocated().compareTo(quantity) < 0) {
+            throw new BadRequestException("Insufficient allocated stock at location " + from.getCode());
+        }
+        source.setQuantityOnHand(source.getQuantityOnHand().subtract(quantity));
+        source.setQuantityAllocated(source.getQuantityAllocated().subtract(quantity));
+        inventoryStockRepository.save(source);
+
+        InventoryStock destination = lockOrCreate(warehouse, to, product, batch);
+        destination.setQuantityOnHand(destination.getQuantityOnHand().add(quantity));
+        destination.setQuantityAllocated(destination.getQuantityAllocated().add(quantity));
+        inventoryStockRepository.save(destination);
+    }
+
+    public InventoryStock shipAllocated(
+            Warehouse warehouse,
+            Location location,
+            Product product,
+            Batch batch,
+            BigDecimal quantity
+    ) {
+        InventoryStock stock = lockOrCreate(warehouse, location, product, batch);
+        if (stock.getQuantityOnHand().compareTo(quantity) < 0
+                || stock.getQuantityAllocated().compareTo(quantity) < 0) {
+            throw new BadRequestException("Insufficient allocated stock at location " + location.getCode());
+        }
+        stock.setQuantityOnHand(stock.getQuantityOnHand().subtract(quantity));
+        stock.setQuantityAllocated(stock.getQuantityAllocated().subtract(quantity));
+        return inventoryStockRepository.save(stock);
+    }
+
     public InventoryStock decrease(
             Warehouse warehouse,
             Location location,

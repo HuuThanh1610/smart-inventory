@@ -17,7 +17,7 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("FastKho API")
-                        .description("FastKho WMS — auth, inbound, inventory, transfers")
+                        .description("FastKho WMS — auth, inbound, inventory, transfers, outbound")
                         .version("v1"))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components()
