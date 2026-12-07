@@ -1,5 +1,6 @@
 import {
   AppstoreOutlined,
+  AuditOutlined,
   DashboardOutlined,
   ExportOutlined,
   InboxOutlined,
@@ -52,6 +53,15 @@ const items = [
       { key: "/outbound/shipping", label: "Xuất kho" },
     ],
   },
+  {
+    key: "returns-audit",
+    icon: <AuditOutlined />,
+    label: "Hoàn hàng & Kiểm kê",
+    children: [
+      { key: "/returns", label: "Hàng hoàn / RMA" },
+      { key: "/cycle-counts", label: "Kiểm kê kho" },
+    ],
+  },
 ];
 
 export function AppLayout() {
@@ -74,7 +84,7 @@ export function AppLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          defaultOpenKeys={["inbound", "inventory", "outbound"]}
+          defaultOpenKeys={["inbound", "inventory", "outbound", "returns-audit"]}
           items={items}
           onClick={({ key }) => {
             if (key.startsWith("/")) {

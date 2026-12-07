@@ -43,6 +43,14 @@ public class DocumentNumberService {
         return "SHP-" + DAY.format(LocalDate.now()) + "-" + suffix();
     }
 
+    public String nextRmaNumber() {
+        return "RMA-" + DAY.format(LocalDate.now()) + "-" + suffix();
+    }
+
+    public String nextCycleCountNumber() {
+        return "CC-" + DAY.format(LocalDate.now()) + "-" + suffix();
+    }
+
     private String suffix() {
         return String.format("%04d", ThreadLocalRandom.current().nextInt(0, 10000));
     }

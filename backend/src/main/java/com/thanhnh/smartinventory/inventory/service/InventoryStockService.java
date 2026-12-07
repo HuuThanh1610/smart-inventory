@@ -117,6 +117,33 @@ public class InventoryStockService {
         return inventoryStockRepository.save(stock);
     }
 
+    public InventoryStock adjust(
+            Warehouse warehouse,
+            Location location,
+            Product product,
+            Batch batch,
+            BigDecimal delta
+    ) {
+        if (delta.compareTo(BigDecimal.ZERO) == 0) {
+            return lockOrCreate(warehouse, location, product, batch);
+        }
+        InventoryStock stock = lockOrCreate(warehouse, location, product, batch);
+        BigDecimal nextOnHand = stock.getQuantityOnHand().add(delta);
+        BigDecimal nextAvailable = stock.getQuantityAvailable().add(delta);
+        if (nextOnHand.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BadRequestException("Adjustment would make on-hand negative at " + location.getCode());
+        }
+        if (nextAvailable.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BadRequestException("Adjustment would make available stock negative at " + location.getCode());
+        }
+        if (nextOnHand.compareTo(stock.getQuantityAllocated()) < 0) {
+            throw new BadRequestException("Adjustment would make on-hand less than allocated at " + location.getCode());
+        }
+        stock.setQuantityOnHand(nextOnHand);
+        stock.setQuantityAvailable(nextAvailable);
+        return inventoryStockRepository.save(stock);
+    }
+
     public InventoryStock decrease(
             Warehouse warehouse,
             Location location,
